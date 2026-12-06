@@ -16,7 +16,7 @@ In the last 6 years Tarpaulin has had the LLVM coverage instrumentation as an al
 for coverage. In the guidance when you raise an issue it suggests switching to it if you face issues,
 and because of this a lot of people were able to get around this issue in some way. Although for
 _reasons_ the accuracy of coverage when using syscalls like fork with LLVM coverage can be worse
-and this among some other reasons is why I haven't yet changed the default.
+and this among some other reasons is why I haven't yet changed the default on Linux.
 
 This default may change in future as it's clearly in the best interest of the majority of users. I've
 just been loathe to potentially break some existing users workflows by moving them to a coverage gathering
@@ -83,7 +83,7 @@ podman run --security-opt seccomp=unconfined --cpus="0.25" -it -v $PWD:/app:Z ru
 ```
 
 ```
-EXPORT RUST_TEST_THREADS=4
+export RUST_TEST_THREADS=4
 while cargo tarpaulin --engine ptrace --follow-exec --dump-traces --include-tests --skip-clean; do rm *json; done
 ```
 
@@ -125,6 +125,8 @@ just try to continue getting the SIGILL from a misaligned instruction.
 
 Trying to continue is potentially the wrong behaviour. Generally speaking, if something is going wrong the test process
 will crash and we'll get diagnostics to report to the user. But this is something I'll have to examine more going forwards.
+There is also some more complexity and edgecases to this and even now this is a slightly simplified explanation just
+to aid understanding of this specific issue.
 
 # Fixing the Issue
 
@@ -136,6 +138,9 @@ To fix the issue there's two approaches to weigh up.
 I went from the 2nd approach as it seemed the cleanest to implement and should in theory give better performance. No need
 to keep a list of stalled PID+TIDs from previous iterations and trying to handle them at some indeterminable point in the
 future.
+
+To solve this I add a function to get the ppid (parent pid), and if we don't find a parent in the process map where
+I keep track of pids and their parent/child relationships I call this function to fill in a parent.
 
 
 ```rust
@@ -151,6 +156,7 @@ fn get_parent(&self, pid: Pid) -> Option<Pid> {
                 }
             }
         }
+        // The fix
         if parent_pid.is_none() {
             parent_pid = self.get_ppid(pid);
         }
@@ -169,3 +175,121 @@ fn get_ppid(&self, pid: Pid) -> Option<Pid> {
     }
 }
 ```
+
+# Making Tests Better
+
+Well this is fine and dandy, but this was a place where the tests were flaky. Ideally, behaviour like this we 
+would be able to catch every CI run the issue exists in and problematic interleavings could be tested more easily.
+And now it's time to talk about Deterministic Simulation Testing (DST). Nowadays it's a more well-known about method
+in part thanks to companies like Antithesis (you can read their blog about it [here](https://antithesis.com/docs/resources/deterministic_simulation_testing/)).
+
+My general idea is that the ptrace events and their interleavings should be able to be specified in code and
+then run the Tarpaulin ptrace state-machine through those events to find issues. This involves mocking everything
+that touches the file system or posix during ptrace. Taking all those functions we get this mock trait:
+
+```rust
+pub trait EventSource {
+    // tracing init calls
+    fn request_trace(&self) -> nix::Result<()>;
+    fn get_offset(&self, pid: Pid, config: &Config) -> u64;
+    fn trace_children(&self, pid: Pid) -> nix::Result<()>;
+
+    // wait calls
+    fn waitpid(&self, pid: Pid, options: Option<WaitPidFlag>) -> nix::Result<WaitStatus>;
+    fn next_events(&self, wait_queue: &mut Vec<WaitStatus>) -> Result<Option<TestState>, RunError>;
+
+    // ptrace calls
+    fn get_event_data(&self, pid: Pid) -> nix::Result<c_long>;
+    fn continue_pid(&self, pid: Pid, signal: Option<Signal>) -> nix::Result<()>;
+    fn single_step(&self, pid: Pid) -> nix::Result<()>;
+    fn detach_child(&self, pid: Pid) -> nix::Result<()>;
+    fn current_instruction_pointer(&self, pid: Pid) -> nix::Result<c_long>;
+    fn set_current_instruction_pointer(&self, pid: Pid, addr: u64) -> nix::Result<c_long>;
+    fn write_address(&self, pid: Pid, addr: u64, data: c_long) -> nix::Result<()>;
+    fn read_address(&self, pid: Pid, addr: u64) -> nix::Result<c_long>;
+
+    // /proc related calls
+    fn get_tids(&self, pid: Pid) -> Box<dyn Iterator<Item = Pid> + '_>;
+    fn get_ppid(&self, pid: Pid) -> Option<Pid>;
+}
+```
+
+Then I make a `pub struct PtraceEventSource;` implement the trait and put the relevant syscalls in
+and refactor the code to use it. Most implementations are pretty much oneliners like so:
+
+```rust
+fn trace_children(&self, pid: Pid) -> nix::Result<()> {
+    trace_children(pid)
+}
+```
+
+Some are helper functions I had just moved into the trait implementation. The hard part now
+is that I have to create a `MockEventSource` where I can:
+
+1. Specify the ordering of events and interleavings 
+2. Have the mocked calls respond in roughly the same way
+3. Identify when invariants are violate
+
+The implementation of this is quite a lot to go through, but suffice to say it aims to 
+recreate representative behaviour of ptrace as Tarpaulin uses it. Not a fully accurate 
+recreation of what ptrace will do with arbitrary outputs.
+
+The API for this is a bit rough still. For example the test to make sure we still get
+the parent when the event doesn't happen in time is as follows:
+
+```rust
+#[test]
+fn delayed_fork_child_breakpoint_resolves_parent_via_ppid() {
+    // When we add a process it's all the steps for that process from the start of execution
+    // meaning you have to mentally realign them. During initial delays the pid may not yet
+    // exist.
+    let source = MockEventSource::build()
+        .process(100)
+        .signal(Signal::SIGTRAP)
+        .breakpoint(1000)
+        .delay()
+        .delay()
+        .delay()
+        .delay()
+        .fork_child(101)
+        .exit(0)
+        .process(101)
+        .parent(100)
+        .delay()
+        .delay()
+        .signal(Signal::SIGSTOP)
+        .breakpoint(1000)
+        .exit(0)
+        .finish();
+
+    let result = LinuxSimulation::new(100, source).with_trace(1000, 5).run();
+
+    assert_eq!(result.covered_hits(1000), 2);
+    assert!(
+        result
+            .actions()
+            .contains(&TraceAction::SetInstructionPointer(
+                Pid::from_raw(101),
+                1000
+            )),
+        "child breakpoint was not processed through the parent trace state"
+    );
+}
+```
+
+Here in the builder we create a process and then the chained calls after it are what
+it does at each simulation timestep. Then after exiting we can create a new process and
+go from there. One alternative I'm considering is using an external file based on
+tarpaulin's debug trace file to seed a simulation. Then I can just load a bunch of
+datafiles and have less-ugly tests. But I often can avoid writing these tests, giving
+a failing debug trace file an agent can easily minimise it to an MRE and use that to
+generate a test. But still I'd rather they were more ergonomic, I've written a number
+myself and it takes a bit of work to understand the timelines.
+
+The way it checks this is the fork event is delayed and we make sure the breakpoint exists
+in the childs breakpoint map. With the version of the code without the fix the child just
+gets continued and the breakpoint map remains at it's default value.
+
+One caveat to the "deterministic" part of the simulation testing. Parts of Tarpaulin do use `HashMap`
+internally where iteration order isn't deterministic. But these parts are a small blast radius and
+shouldn't impact the correctness of the tests.
