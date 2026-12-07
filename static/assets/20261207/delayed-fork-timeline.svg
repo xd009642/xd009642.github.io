@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="225" viewBox="0 78 1240 225" role="img" aria-labelledby="title desc">
+<title id="title">A child hits a breakpoint before the parent reports the fork</title>
+<desc id="desc">Scripted events and delays for parent PID 100 and child PID 101, grouped by simulation batch. The child hits breakpoint 1000 in batch 4. Its exit and the delayed fork notification share batch 6.</desc>
+<style>
+@font-face { font-family: "ZedTextFtl"; font-weight: 700; src: url(data:font/woff2;base64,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) format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 400; src: url(data:font/woff2;base64,d09GMgABAAAAAAsQABAAAAAAF8AAAAqyAAI2BAAAAAAAAAAAAAAAAAAAAAAAAAAAGkAbIByDfAZgP1NUQVReAIE0EQgKmCiTWgE2AiQDgSwLWAAEIAWKCgcgDAcbBhRRVJNuQ/BVAU+GxjPEW9HwEq6dAWPCKPW7r1rFiXjCERHyyCUh4AELnj6d1a9WS2NVCRYZJNkzXj4gsg+YgpAwAoAIX07gIbb5f9ZeRLlKFYvJBA6sxCUG5jaseBXpfkQlYexue3wIPddAoclru+kEJPq/OVOrzL7/Afxh5z9w2f+/1q/+i/mwqD1U+kYipEp6e+fN2v1vRWf2YTZn0xeThmg0q2LaSK6JJonWCI0cCTmz2FZVxqxGCCWkskVf973vCgESAMBRQ1CEhAQhI0PobQYBfc0ioL95BAy2kIBhFhMggDLMUoJ1G7YVjMcDdAAAAZRFAoS4klNPPnz2qcw0Fbal2LN1VBDjpMSD88pr4FGHTz772zztqJNZChABDk8XMQYIKRkjoEyi8h7iQ77nz0QySmbImXIjiAChRoDIEgSyCoAAgiD2FJnAOLztpI/0UXJQhFMwmH958uyqC4kK/mJqEIwUvsTJL0ngDfkmqQyR8hm9OUQ8mz9IGNziZuI6OnFhd65uXMPPfzIR7GnfcFbHCkLToS+seA4maSFgHiVX6AdD5CgIhKY4bUcHRxJrDqVxKOUYeXVzQoRRD9Kb2PXIrSAEdz1sANjqXloOgGQVwEHMz9zCFbdcAK8xyqr59/8br4RMww50E9zXNKptIqfpoR8RMK7Eeccdf7YA//0UlfyqhmjTlhMvMQsF5I1l8kBR91IYpHGvrMDJgIXEVWIe5XvxUmI8o7RSgAzMrDx6cYbx0vKKylb9/8EoLeRozY2ZNGJUShZW3m9X53ff6rVqlVRiFArMk+zz2Ak3rkZK53+5Q5gK1YyLgOBthJPkIAVIt2BNXMDtIKEwKyPEq3EQcMPE646oxYmOS/pkaZzHU2vDbWA24vcKQ7TfQE3zAX2yQdmAviZXZ06sb18/zPcd4Wf7mnSFH+FB26+VFk2rHn8H3HmPstBueD7Dte5PtbIbPgnar+rh69/PA9Hvi14+7Qpff2P9z80WFWPYZU0sVElRb5w9o8rqIuINNjyl1AVXVB5wTdGtPVeRRWiMRYtwaEF1yZQpZJkRP8Xml+O6U4mU12NtM2mft+gwHZYTp6IDWzl55WLvtD46jD/fZEVDo9hJ7YsEKThcZ70qz9RtHyfSCo01iWOREPzKTNlKzKvoVLniM0jG6byNDDR7m6kFmix7L5dL5mCos9AgwYTTRkZMBi1LndHzXM7q1ujWSknZsMcK32rsXpWi7Vk1JSy6unOwjBYo0r9qy5IBdBtrX0iFwy6N0ashq6JTC13Imj1W3kX638MGpnuFu+mAO3G/oqwfsO77BHxQamjTjl8556xf30q7sxsaWi+tuOWF1O1klLSiziOfprf0s/Wl+PWEV36+QT4rNEspKVld62YXKxwpSUTru4BbLVxAmDrU1H5VhytDTSvnwldrz0euo29JLNQPkbzLopyT05dw+foGSsy6srSFIcn2eHjs3hTfhDlyq9fX0Lpck2rOGZB731x1z5t+2YPv/p4BTrlD+8H/vcvFi80r/UfgrXvNw2o0QtfTaNRzFnPUHaNsVqoeWoVjQDaBCitUIa9JqYLqjiiKQ5RByOIkhWEUxO04RXvuj6Rx9ijz3TWkMsQhgGeOaY4x228h0D5O75AC0ZBgyOXlMmSHAFcm9GAkJm7DrRSmIzxcnhkE3vraEFNpOApqwu6VDIc61h3CTBY9bjJjh0Cvf/VHMKJSBwmbg4ezThLJPeqKZsdOlDbpMNqI7gSyCZZhmXZoCqu1ETRh0ms7uuA90aW2uZ6UFVP1c3IYLiXBIKshezAdqUU6ZfDZ2DLLXHfG1qMdiivA/7ueYL5intgF/o7rsUGHMzbQd5VW+RiqgC0UO95U8g1wmUjv6kF+2nfLAkaNifQSiOuKTkV71yfAPsHgtRCzZ/LsW2xVsHb2bJyx0r5YhhsLqenyzm5Ik8fJ8bu1pBE/jmODe0UV6hHHKXUwemWulBAOsA0kimJGCj+BG0+PEyW761nhQCkBJsV74pnQGBfL+AxeKz57tmBtlX2L5WfOJryWRidKUHMdQNkKg/YJMKxUhQhvSBX0+KH8HxQkI/1qCA161S9xdryh7GmmGiFpxPXQCJdIwDvnqkyVg16bZYwZWzZ5Cfch8+E5EHiLvYWf1QCdJqMvkhgssqMYTmpQ0kiGQB/z8OarGPErzzOAe4s9kbzw0cgdkruX8Rd+Sf3KCrm5sdko+/ZOZhZR1y+9ngGBJpbQ990J6OXt4yhuq8Fh4Fyay9ARCHBVCLoxCMnDpJXCdJSHy4XAf3MDbspYDL5omhsjOvweBUr72rN85e+LyWZwnerWQsXlfYNc0yA/ZzE55GAdA8PpYC27AOIGXXc5H+uo2WU30meYM2fYM+8w79BEz3EGIA8tvG1iMn1l8klt85PJzJX8bZMeHJys3Jx8xoJ+s3r5zeDGyPPq06L4Bl/4PoK4z7PCF5n6Ju0T6KhKHYYkpeY8Jm2IeJdyFAkBLgtTjh6LQ0/qLa77XAT7bpFg8SKw6PclLRYAlnlM/+iR+CWr1+y8iAGfrNhXd+7ZY7dELee3Z/xz+/7b36tc577FiawLMf9RXDFETg0y2nTe4u7mfc70XxmYuy1jOR+95djgOwBYzP6BHUjGPd4HI/WPx2Au4DXdqeqYa+HOrn7XwDtM+fjqbYerqp+s065UxLTt4+jE80Zh1t2VvfWDv+y6scxn5wFajUceQ+luYqi2RF01/QWucijWBHzf2/0vkr4U/Qdx+7Zx7LhtdrAoZkftYGasb53JsHlQzJKbVhp7HZkm3ZDjOrN2cX3TeTk0uBwrHdYfEMrPN78yf4JR0j1kmaVhY6VRcTxZDMrsHwtaI6qcLNXasla2UrYWtO+s9S5ZytTWMkuXeImgZgIzASImn9BA2KU8lICbGsTuG7isc71/ArgF/vdbrooP5st+qwXBL4BvPn6aAvy87Kw3/ilxdHqwibikA0DgH2oT10B1+k0IVP2xp7YBawICARiUvCsDEiyglTDcuE+21AMBF1wKC1fmqCQipYcf7sws0cX+e8f0/hPWGv+OyfghDHDtz8CP+ncBBJiKIGIAYU1C36yvrwgQHwMvQYgJw9zDHBlfsoBlPmOeaRnDQoZkB4uYkuNZF0dyO6vRJ7+ymC2NmDGnu5wTlsoYdznLWDBPjhmsYb6eQiAJ/pc+X5QsJ/H6cL2Y6AdAy8lbpYg3YlSZFEJuWlK9ACTenE1CGaUogpdVIuWUk5Uj5VGUk5QQUyYFVZSNyilGUAs9V+fPK9GRkRnBI39ORVSXmJwMGVvNkJu/9a3ZWYyEnrEiLaIImRChoIBtLwWjb6aTovaqOelV9UvUTjyukZT/7+AlPpyOkCoj03EJmXgrRSpbM7xo3NS6FCFXA87nURYvrXz5S04pl4piZghpWR3KLhdjlUVeVIaVFIX2JdS+U3KWLzitMFSXJLdz1L38uNVEdcokx6CkfBWpshUVQkIgMSsVk6CxEuLAyIqsOBUbIzat7WPlcJVbPqYKQ1MHEXRUu3SgQFMcgpr4Ky8GLa8Kl09FpRFyxQZHFPIryBviEOiqbVK6JKbYfCo3hkqkuFhW0QjuMLiZOKJru/GIaT8upm8A6z7+ZF1gUbEHqYj4WbBOEAAh+3PS2TZ/EwAA) format("woff2"); }
+:root {
+  --page: #fff; --text: #212121; --muted: #666;
+  --card: #fafafa; --child: #ededed; --accent: #ef5350;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #121212; --text: #f0f0f0; --muted: #ababab;
+    --card: #1f1f1f; --child: #383838;
+  }
+}
+text { fill: var(--text); }
+.label, .batch { font-family: "ZedTextFtl", sans-serif; font-weight: 700; }
+.label { font-size: 16px; }
+.batch { font-size: 13px; letter-spacing: 1px; }
+.small { font: 12px "JetBrains Mono", monospace; }
+.canvas { fill: var(--page); }
+path, .parent, .child { stroke: var(--muted); }
+.parent { fill: var(--card); }
+.child { fill: var(--child); }
+.hit { stroke: var(--accent); stroke-width: 3; }
+</style>
+<rect y="78" width="1240" height="225" rx="12" class="canvas"/>
+<text x="194" y="112" class="batch" text-anchor="middle">STARTUP</text>
+<path d="M264 94V287" stroke-dasharray="3 5"/>
+<text x="330" y="112" class="batch" text-anchor="middle">BATCH 1</text>
+<path d="M400 94V287" stroke-dasharray="3 5"/>
+<text x="466" y="112" class="batch" text-anchor="middle">BATCH 2</text>
+<path d="M536 94V287" stroke-dasharray="3 5"/>
+<text x="602" y="112" class="batch" text-anchor="middle">BATCH 3</text>
+<path d="M672 94V287" stroke-dasharray="3 5"/>
+<text x="738" y="112" class="batch" text-anchor="middle">BATCH 4</text>
+<path d="M808 94V287" stroke-dasharray="3 5"/>
+<text x="874" y="112" class="batch" text-anchor="middle">BATCH 5</text>
+<path d="M944 94V287" stroke-dasharray="3 5"/>
+<text x="1010" y="112" class="batch" text-anchor="middle">BATCH 6</text>
+<path d="M1080 94V287" stroke-dasharray="3 5"/>
+<text x="1146" y="112" class="batch" text-anchor="middle">BATCH 7</text>
+<text x="25" y="160" class="label" text-anchor="start">Parent</text>
+<text x="25" y="181" class="small" text-anchor="start">PID 100</text>
+<path d="M132 165H1210" stroke-width="2"/>
+<text x="25" y="240" class="label" text-anchor="start">Child</text>
+<text x="25" y="261" class="small" text-anchor="start">PID 101</text>
+<path d="M132 245H1210" stroke-width="2"/>
+<rect x="132" y="135" width="126" height="60" rx="7" class="parent"/>
+<text x="195" y="170" class="small" text-anchor="middle">SIGTRAP</text>
+<rect x="268" y="135" width="126" height="60" rx="7" class="parent"/>
+<text x="331" y="170" class="small" text-anchor="middle">breakpoint(1000)</text>
+<rect x="404" y="135" width="126" height="60" rx="7" class="parent"/>
+<text x="467" y="170" class="small" text-anchor="middle">delay()</text>
+<rect x="540" y="135" width="126" height="60" rx="7" class="parent"/>
+<text x="603" y="170" class="small" text-anchor="middle">delay()</text>
+<rect x="676" y="135" width="126" height="60" rx="7" class="parent"/>
+<text x="739" y="170" class="small" text-anchor="middle">delay()</text>
+<rect x="812" y="135" width="126" height="60" rx="7" class="parent"/>
+<text x="875" y="170" class="small" text-anchor="middle">delay()</text>
+<rect x="948" y="135" width="126" height="60" rx="7" class="parent"/>
+<text x="1011" y="170" class="small" text-anchor="middle">fork_child(101)</text>
+<rect x="1084" y="135" width="126" height="60" rx="7" class="parent"/>
+<text x="1147" y="170" class="small" text-anchor="middle">exit(0)</text>
+<rect x="268" y="215" width="126" height="60" rx="7" class="child"/>
+<text x="331" y="250" class="small" text-anchor="middle">delay()</text>
+<rect x="404" y="215" width="126" height="60" rx="7" class="child"/>
+<text x="467" y="250" class="small" text-anchor="middle">delay()</text>
+<rect x="540" y="215" width="126" height="60" rx="7" class="child"/>
+<text x="603" y="250" class="small" text-anchor="middle">SIGSTOP</text>
+<rect x="676" y="215" width="126" height="60" rx="7" class="child hit"/>
+<text x="739" y="250" class="small" text-anchor="middle">breakpoint(1000)</text>
+<rect x="948" y="215" width="126" height="60" rx="7" class="child"/>
+<text x="1011" y="250" class="small" text-anchor="middle">exit(0)</text>
+</svg>
