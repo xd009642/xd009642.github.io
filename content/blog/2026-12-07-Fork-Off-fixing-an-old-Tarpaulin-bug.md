@@ -1,7 +1,7 @@
 +++
 title = "Fork Off: fixing an old Tarpaulin bug"
-date = "2026-10-29"
-path = "2026/10/29/fork-off-fixing-an-old-tarpaulin-bug"
+date = "2026-12-07"
+path = "2026/12/07/fork-off-fixing-an-old-tarpaulin-bug"
 +++
 
 For a while when using ptrace in Tarpaulin, there's been potentially intermittent failures with
@@ -100,11 +100,11 @@ ID is shown as a branch. The dotted vertical lines show our batch boundaries.
 
 Scrolling over to the fork and screenshotting a subset showing the failure we get:
 
-![failing_fork](/assets/2026XXXX/failing_fork.png)
+![failing_fork](/assets/20261207/failing_fork.png)
 
 And then for the passing case we get:
 
-![passing_fork](/assets/2026XXXX/passing_fork.png)
+![passing_fork](/assets/20261207/passing_fork.png)
 
 Because ptrace is started with options to stop on forks etc we get a SIGSTOP as the first stop on the
 forked process which is continued from. In the passing case this SIGSTOP comes in the same batch as the
@@ -288,7 +288,7 @@ The simulation builder describes each PIDs sequence of events at once, so after 
 calls there are from time 0 and aligned with process `100`. 
 This is easier to visualiser as a block diagram - and I did sketch it out as one when writing the test. 
 
-![Child PID 101 hits breakpoint 1000 in batch 4, two batches before parent PID 100 reports the fork.](/assets/2026XXXX/delayed-fork-timeline.svg)
+![Child PID 101 hits breakpoint 1000 in batch 4, two batches before parent PID 100 reports the fork.](/assets/20261207/delayed-fork-timeline.svg)
 
 One alternative I'm considering, is using an external file based on
 Tarpaulin's debug trace file to seed a simulation. Then I can just load a bunch of
