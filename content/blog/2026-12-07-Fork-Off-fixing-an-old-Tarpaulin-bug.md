@@ -312,3 +312,6 @@ Future work will be around making the simulation tests like these easier to writ
 output from `cargo tarpaulin --dump-traces`. This might involve making the simulator more accurate to how
 ptrace works. Next year I plan on taking some time to more thoroughly review the ptrace code in Tarpaulin
 and I'll see how these tests evolve during that work.
+
+For everyone else I hope this was somewhat educational, either about ptrace or deterministic simulation
+testing and how it can help you better recreate those weird edgecases consistently when you test things.
