@@ -16,7 +16,7 @@ In the last 6 years Tarpaulin has had the LLVM coverage instrumentation as an al
 for coverage. In the guidance when you raise an issue it suggests switching to it if you face issues,
 and because of this a lot of people were able to get around this issue in some way. Although for
 _reasons_ the accuracy of coverage when using syscalls like fork with LLVM coverage can be worse
-and this among some other reasons is why I haven't yet changed the default on Linux.
+and this among some other reasons is why I haven't yet changed the default on x86(-64) Linux.
 
 This default may change in future as it's clearly in the best interest of the majority of users. I've
 just been loathe to potentially break some existing users workflows by moving them to a coverage gathering
@@ -49,8 +49,9 @@ when you respond to it the breakpoint instruction isn't there. You've got the di
 without the safe semantics that Rust typically offers.
 
 Because of this when `waitpid` returns an event, I call it multiple times in a loop with `WNOHANG` until I have a list of
-all the currently pending events. When there's no events it will return `0`, but without `WNOHANG` it would hang forever.
-Of course another event could come between me getting the `0` and handling all the events, but I just won't know about them.
+all the currently pending events (or `waitpid` hits certain events). 
+When there's no events pending it will return `0`, but without `WNOHANG` it would hang forever if all the threads were stopped.
+Of course another event could come between me getting the `0` and handling all the events, but I just won't know about them until the next batch.
 Once I have a list of events, I then set about handling changes they all need and continuing/stepping them all at the end
 as needed. I do this to make sure that any changes I make to breakpoints are all applied before starting a thread
 and they all stay consistent with each other.
@@ -74,9 +75,9 @@ we've done some setup.
 
 With a flaky test though, the first thing to do should be to recreate it. Searching online I found some
 sources that said Github Actions Runners get 4 vCPU for open-source project. Github Actions runners in my
-experience tend to have wild variance in times for the same CI job so we can assume the instances are often
-fairly saturated with other jobs. To try and recreate the running environment I've ran the Rust bullseye docker
-image with 0.25 CPU and then ran Tarpaulin with 4 test threads.
+experience tend to have wild variance in times for the same CI job so we can assume the instances might be
+saturated with other jobs. Irregardless of this assumption to try and recreate the running environment I 
+ran the Rust bullseye docker image with 0.25 CPU and then ran Tarpaulin with 4 test threads.
 
 ```
 podman run --security-opt seccomp=unconfined --cpus="0.25" -it -v $PWD:/app:Z rust:1-bullseye /bin/bash
@@ -93,9 +94,9 @@ case there was anything unclear in what could be the cause.
 # Debugging
 
 To debug this we go back to an old friend [tarpaulin-viewer](https://github.com/xd009642/tarpaulin-viewer) a
-Qt app to visualise the dumped traces from Tarpaulin. In tarpaulin-viewer each horizontal line is a 
+Qt app to visualise the dumped traces from Tarpaulin. In Tarpaulin-viewer each horizontal line is a 
 thread or process ID and events are blocks placed on the line. Anything that creates a new process or thread
-ID is shown as a branch.
+ID is shown as a branch. The dotted vertical lines show our batch boundaries.
 
 Scrolling over to the fork and screenshotting a subset showing the failure we get:
 
@@ -106,27 +107,32 @@ And then for the passing case we get:
 ![passing_fork](/assets/2026XXXX/passing_fork.png)
 
 Because ptrace is started with options to stop on forks etc we get a SIGSTOP as the first stop on the
-forked process which is continued from. In the passing case this SIGSTOP comes the same time as the
+forked process which is continued from. In the passing case this SIGSTOP comes in the same batch as the
 ptrace fork event in the parent process. In the failing case the forked child is continued, hits a breakpoint 
-which is continued and then the fork event arrives.
+which is continued and then the fork event arrives 2 batches after the child first appears.
 
-Looking at this it seems like a clear concurrency issue, the fork event is delivered after we get a ptrace event for
+Looking at this it seems like a clear concurrency issue, the fork event is received after we get a ptrace event for
 the child. But when we handle the child we don't know where it came from, because we haven't received the FORK event
 giving us the details. But why would this cause a SIGILL?
 
-For each process being executed Tarpaulin maintains a map going from the process PID to the breakpoints we've
-derived for it. Knowing the state of the program and the breakpoints is important. When things like fork events
-come in or process spawns Tarpaulin will initialise the breakpoints for this process and add them into the map
-so it can run as expected. As all events are processed before responding to them when the fork event comes and
-the breakpoint map is initialised this is then used to continue the child process. This means if the fork event
-comes in the same step as the initial child SIGSTOP or the first breakpoint hit it will respond correctly. However,
-if it isn't available before the first breakpoint is hit we don't know we actually have a breakpoint there and we
-just try to continue getting the SIGILL from a misaligned instruction. 
+The first thing to note, when forking a process the child will inherit the breakpoints installed in the parent process.
+For each process being executed Tarpaulin maintains a map going from the process PID to the breakpoints we've derived for it. 
+When fork events come in Tarpaulin will make sure the child refers to the parents breakpoint map. 
+As all events are processed before responding to them when the fork event comes the child is associated with the current breakpoints and 
+is then continued from it's `SIGSTOP` and free to hit breakpoints.  This means if the fork event comes before we hit a breakpoint in the 
+child it will respond correctly. 
+However, if it isn't available before the first breakpoint is hit we don't know we actually have a breakpoint there and we
+just try to continue as we can't restore an instruction we don't know and get a SIGILL from a misaligned instruction. 
 
 Trying to continue is potentially the wrong behaviour. Generally speaking, if something is going wrong the test process
-will crash and we'll get diagnostics to report to the user. But this is something I'll have to examine more going forwards.
+may crash and we'll get diagnostics to report to the user. But this is something I'll have to examine more going forwards.
 There is also some more complexity and edgecases to this and even now this is a slightly simplified explanation just
-to aid understanding of this specific issue.
+to aid understanding of this specific issue. I think one thing that was in my thoughts when I first implemented this was what if
+a user test issued a sigtrap and there wasn't a breakpoint present. But whether that's an issue in practice remains to be seen.
+
+It should also be noted if the fork event came in the same batch but after the childs breakpoint, I think the old Tarpaulin code
+wouldn't have worked either. But I don't recall seeing that in a failing trace. Possibly because of how little compute I
+gave Tarpaulin when recreating the issue.
 
 # Fixing the Issue
 
@@ -208,12 +214,14 @@ pub trait EventSource {
     fn write_address(&self, pid: Pid, addr: u64, data: c_long) -> nix::Result<()>;
     fn read_address(&self, pid: Pid, addr: u64) -> nix::Result<c_long>;
 
-    // /proc related calls
+    // proc fs related calls
     fn get_tids(&self, pid: Pid) -> Box<dyn Iterator<Item = Pid> + '_>;
     fn get_ppid(&self, pid: Pid) -> Option<Pid>;
 }
 ```
 
+This trait is very close to the syscalls that were littered throughout my ptrace state machine and that
+makes it very easy to just replace the statemachine syscalls with calls to these methods on a trait object.
 Then I make a `pub struct PtraceEventSource;` implement the trait and put the relevant syscalls in
 and refactor the code to use it. Most implementations are pretty much oneliners like so:
 
@@ -276,20 +284,31 @@ fn delayed_fork_child_breakpoint_resolves_parent_via_ppid() {
     );
 }
 ```
+The simulation builder describes each PIDs sequence of events at once, so after the call to `.process(101)` the 
+calls there are from time 0 and aligned with process `100`. 
+This is easier to visualiser as a block diagram - and I did sketch it out as one when writing the test. 
 
-Here in the builder we create a process and then the chained calls after it are what
-it does at each simulation timestep. Then after exiting we can create a new process and
-go from there. One alternative I'm considering is using an external file based on
-tarpaulin's debug trace file to seed a simulation. Then I can just load a bunch of
+![Child PID 101 hits breakpoint 1000 in batch 4, two batches before parent PID 100 reports the fork.](/assets/2026XXXX/delayed-fork-timeline.svg)
+
+One alternative I'm considering, is using an external file based on
+Tarpaulin's debug trace file to seed a simulation. Then I can just load a bunch of
 datafiles and have less-ugly tests. But I often can avoid writing these tests, giving
 a failing debug trace file an agent can easily minimise it to an MRE and use that to
 generate a test. But still I'd rather they were more ergonomic, I've written a number
 myself and it takes a bit of work to understand the timelines.
 
-The way it checks this is the fork event is delayed and we make sure the breakpoint exists
-in the childs breakpoint map. With the version of the code without the fix the child just
-gets continued and the breakpoint map remains at it's default value.
+The way it checks this is the fork event is delayed. Then since we don't yet have any breakpoints associated with the child
+we can see if it moves the child's instruction pointer back to execute it. If it does then we know it's found the parent pid.
+With the version of the code without the fix the child just gets continued and we don't see the instruction pointer changed.
 
 One caveat to the "deterministic" part of the simulation testing. Parts of Tarpaulin do use `HashMap`
 internally where iteration order isn't deterministic. But these parts are a small blast radius and
-shouldn't impact the correctness of the tests.
+shouldn't impact the correctness of the tests. I'm hoping that invariant isn't broken in future, but
+maybe if I add more complex tests I might have to revisit that.
+
+# Further Work
+
+Future work will be around making the simulation tests like these easier to write and also recreate via
+output from `cargo tarpaulin --dump-traces`. This might involve making the simulator more accurate to how
+ptrace works. Next year I plan on taking some time to more thoroughly review the ptrace code in Tarpaulin
+and I'll see how these tests evolve during that work.

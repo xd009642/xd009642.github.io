@@ -2,3 +2,12 @@
 .giallo-l {
   min-height: 1lh;
 }
+
+/* Embedded SVG images use the embedding element's color scheme. */
+:root.light img[src$="/delayed-fork-timeline.svg"] {
+  color-scheme: light;
+}
+
+:root.dark img[src$="/delayed-fork-timeline.svg"] {
+  color-scheme: dark;
+}
